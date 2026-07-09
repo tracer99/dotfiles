@@ -1,5 +1,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# ponytail: WSL2 home dir scan blows past default 30ms; raise if warning returns
+scan_timeout = 100
+
 [bun]
 format = "via [$symbol]($style)"
 
