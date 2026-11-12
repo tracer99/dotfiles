@@ -17,3 +17,6 @@
 .profile
 .viminfo
 .secrets
+.zsh_history
+.zsh_sessions/
+.zcompdump*
