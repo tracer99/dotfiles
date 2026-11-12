@@ -30,35 +30,13 @@ esac
 if command -v starship &>/dev/null; then
     eval "$(starship init bash)"
 else
-    # Git branch/repo helper for prompt (supports GitButler virtual branches)
+    # Git branch/repo helper for prompt
     __git_prompt() {
         local gitdir
         gitdir=$(git rev-parse --git-dir 2>/dev/null) || return
 
         local repo
         repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null)
-
-        local vb_toml="${gitdir}/gitbutler/virtual_branches.toml"
-        if [ -f "$vb_toml" ] \
-            && git rev-parse --verify refs/heads/gitbutler/workspace &>/dev/null \
-            && grep -q 'in_workspace = true' "$vb_toml"; then
-            # GitButler actively managing: show virtual branches in workspace
-            local branches
-            branches=$(awk '
-                /^.branches\./ && !/\.heads/ { in_ws=0 }
-                /in_workspace = true/        { in_ws=1 }
-                in_ws && /^..branches\./ && /\.heads../ { want_name=1; next }
-                want_name && /^name = / {
-                    sub(/^name = "/, ""); sub(/"$/, ""); print; want_name=0
-                }
-            ' "$vb_toml")
-            if [ -n "$branches" ]; then
-                local joined
-                joined=$(echo "$branches" | paste -sd ',' -)
-                echo " ${repo}[gb: ${joined}]"
-                return
-            fi
-        fi
 
         # Standard git: show current branch or detached HEAD
         local branch
